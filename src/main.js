@@ -4,7 +4,7 @@ import { DogSetup } from './scenes/DogSetup.js';
 import { Cutscene } from './scenes/Cutscene.js';
 import { Level1 } from './scenes/Level1.js';
 import { Level2 } from './scenes/Level2.js';
-import { LevelComplete, Finale } from './scenes/LevelComplete.js';
+import { LevelComplete, Finale, ThankYou } from './scenes/LevelComplete.js';
 import { Level3 } from './scenes/Level3.js';
 import { LevelSelect } from './scenes/LevelSelect.js';
 import { Passport } from './scenes/Passport.js';
@@ -27,7 +27,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   backgroundColor: '#FFF4E0',
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / view.dpr },
-  scene: [Boot, Preload, Title, LevelSelect, DogSetup, Cutscene, Level1, Level2, Level3, LevelComplete, Finale, Passport],
+  scene: [Boot, Preload, Title, LevelSelect, DogSetup, Cutscene, Level1, Level2, Level3, LevelComplete, Finale, ThankYou, Passport],
 });
 sfx.attach(game);
 music.attach(game);

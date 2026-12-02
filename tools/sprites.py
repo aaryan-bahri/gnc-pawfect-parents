@@ -1069,7 +1069,7 @@ def wall_and_floor(c, floor_y):
             c.rect(x, y - 7, 1, 7, 'd')
 
 
-def draw_title_bg():
+def draw_title_bg(bed=True):
     c = Canvas(320, 180)
     wall_and_floor(c, 140)
     # bunting across the top
@@ -1099,9 +1099,10 @@ def draw_title_bg():
     # rug + big cushion in the middle (the puppy sits here)
     c.ellipse(160, 160, 70, 12, 'L'); c.ellipse(160, 160, 60, 8, 'l'); c.ellipse(160, 160, 56, 6, 'L')
     ring(c, 160, 160, 70, 12, ('L', 'l'))
-    blob(c, 160, 154, 34, 9, 'R', 'K', shade='r', light='N')
-    for tx in (140, 160, 180):
-        c.put(tx, 153, 'r'); c.put(tx, 154, 'r')
+    if bed:
+        blob(c, 160, 154, 34, 9, 'R', 'K', shade='r', light='N')
+        for tx in (140, 160, 180):
+            c.put(tx, 153, 'r'); c.put(tx, 154, 'r')
     return c
 
 
@@ -1384,6 +1385,7 @@ def group4():
     out, S4 = {}, 'Screens'
     out['assets/screens/logo.png'] = ([logo()], None, {'section': 'Title', 'anim': 'logo', 'note': 'Shown at the top of the title screen'})
     out['assets/screens/title_bg.png'] = ([draw_title_bg()], None, {'section': 'bg', 'anim': 'title'})
+    out['assets/screens/thanks_bg.png'] = ([draw_title_bg(bed=False)], None, {'section': 'bg', 'anim': 'thanks', 'note': 'Title room without the cushion (ThankYou page)'})
     for name, fn in PANELS.items():                                     # one sheet per coat (the puppy appears in each)
         art = fn()
         for coat, cols in COATS.items():

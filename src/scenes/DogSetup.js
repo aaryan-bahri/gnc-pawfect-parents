@@ -10,6 +10,9 @@ const MAX_NAME = 10;
 const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const KEY_W = 50, KEY_H = 30, KEY_GAP = 4;              // canvas px; layout from keyboard_mockups() in tools/sprites.py (asset group 5)
 const NAME_X = 124;                                     // where the typed name starts
+const SIDE_W = 76;                                      // Space and Del, at the end of the last row
+// Easter egg: typing one of these names (any case) opens a thank-you page. They may run past MAX_NAME.
+const THANKS = { 'robin sharma': 'Professor', 'shradha bagade': 'Shradha' };
 
 export class DogSetup extends GameScene {
   constructor() { super('DogSetup'); }
@@ -58,27 +61,34 @@ export class DogSetup extends GameScene {
       if (e.repeat && e.key !== 'Backspace') return;
       if (e.key === 'Backspace') { e.preventDefault(); this.del(); }
       else if (e.key === 'Enter') this.adopt();
+      else if (e.key === ' ') { e.preventDefault(); this.type(' '); }
       else if (/^[a-zA-Z]$/.test(e.key)) this.type(e.key);
     };
     window.addEventListener('keydown', onKey);
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
   }
 
-  // QWERTY rows with Del at the end of the last one. Keys are packed, so their tap zones get no extra slop.
+  // QWERTY rows with Space and Del at the end of the last one. Keys are packed, so their tap zones get no extra slop.
   keyboard() {
     KEY_ROWS.forEach((row, r) => {
       const n = row.length;
-      const total = n * KEY_W + (n - 1) * KEY_GAP + (r === 2 ? KEY_GAP + 2 * KEY_W + KEY_GAP : 0);
+      const total = n * KEY_W + (n - 1) * KEY_GAP + (r === 2 ? 2 * (KEY_GAP + SIDE_W) : 0);
       const x0 = (640 - total) / 2, y = 152 + r * (KEY_H + KEY_GAP);
       [...row].forEach((ch, i) => button(this, x0 + i * (KEY_W + KEY_GAP), y, KEY_W, KEY_H, ch, () => this.type(ch), { kind: 'cream', slop: 0 }));
-      if (r === 2) button(this, x0 + n * (KEY_W + KEY_GAP), y, 2 * KEY_W + KEY_GAP, KEY_H, 'Del', () => this.del(), { kind: 'cream', slop: 0, size: 15 });
+      if (r !== 2) return;
+      const xs = x0 + n * (KEY_W + KEY_GAP);
+      button(this, xs, y, SIDE_W, KEY_H, 'Space', () => this.type(' '), { kind: 'cream', slop: 0, size: 15 });
+      button(this, xs + SIDE_W + KEY_GAP, y, SIDE_W, KEY_H, 'Del', () => this.del(), { kind: 'cream', slop: 0, size: 15 });
     });
   }
 
   type(ch) {
     if (this.fresh) { this.fresh = false; this.name = ''; }
-    if (this.name.length >= MAX_NAME) return;
-    this.setName(this.name.length ? this.name + ch.toLowerCase() : ch.toUpperCase());   // "Biscuit", whatever the case of the key
+    if (ch === ' ' && (!this.name || this.name.endsWith(' '))) return;                 // no leading or double spaces
+    const next = (this.name + ch).toLowerCase();
+    if (next.length > MAX_NAME && !Object.keys(THANKS).some(k => k.startsWith(next))) return;
+    this.setName(next.replace(/(^| )[a-z]/g, c => c.toUpperCase()));                   // "Mr Biscuit", whatever the case of the keys
+    if (THANKS[next]) { sfx.play('chime'); this.scene.start('ThankYou', { who: THANKS[next], next: this.next }); }
   }
 
   del() { this.fresh = false; this.setName(this.name.slice(0, -1)); }
@@ -97,7 +107,7 @@ export class DogSetup extends GameScene {
   }
 
   adopt() {
-    const name = this.name.trim() || Phaser.Utils.Array.GetRandom(DOG_NAMES);
+    const name = this.name.slice(0, MAX_NAME).trim() || Phaser.Utils.Array.GetRandom(DOG_NAMES);
     if (load().name !== name || !load().adopted) clearAll();                    // a new dog starts a new passport
     save({ name, coat: this.coat, adopted: true });
     sfx.play('bark');

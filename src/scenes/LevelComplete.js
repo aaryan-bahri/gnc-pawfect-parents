@@ -1,5 +1,5 @@
 import { GameScene } from '../view.js';
-import { art, button, text } from '../ui.js';
+import { art, button, nine, text } from '../ui.js';
 import { LEVEL1, LEVEL2, LEVEL3 } from '../content.js';
 import { sfx } from '../sfx.js';
 import { load, save } from '../save.js';
@@ -71,5 +71,26 @@ export class Finale extends GameScene {
     button(this, 96, 312, 140, 30, 'Level select', () => this.scene.start('LevelSelect', {}), { size: 15 });
     button(this, 250, 312, 140, 30, 'My passport', () => openPassport(this), { kind: 'cream', size: 15 });
     button(this, 404, 312, 140, 30, 'Back to title', () => this.scene.start('Title', {}), { kind: 'cream', size: 15 });
+  }
+}
+
+// Easter egg from DogSetup (typing a teacher's name). data = { who, next }; Back returns to the name screen.
+export class ThankYou extends GameScene {
+  constructor() { super('ThankYou'); }
+
+  init(data) { super.init(); this.who = data?.who ?? 'Professor'; this.next = data?.next; }
+
+  create() {
+    music.play('album');
+    music.jingle('jingle_win');
+    art(this, 0, 0, 'thanks_bg');
+    nine(this, 40, 20, 'card_info', 560, 154, 6);
+    text(this, 320, 34, `Thank you so much, ${this.who}!`, 22, { bold: true }).setOrigin(0.5, 0);
+    text(this, 320, 72, "It has been an absolute delight to be a part of this course and I'm very glad that I got the opportunity to learn " +
+      "from you this semester. I've had a lot of fun and I truly think I've learned so much. I genuinely appreciate your " +
+      'unwavering patience, guidance, and support. Thank you!', 15, { wrap: 500, align: 'center' }).setOrigin(0.5, 0);
+    const h = art(this, 320, 272, 'icon_heart', 0.5, 0.5).setScale(8);         // whole-number scale keeps the pixels square
+    this.time.addEvent({ delay: 600, loop: true, callback: () => { h.y = h.y === 272 ? 264 : 272; } });   // a one-art-pixel hop
+    button(this, 516, 318, 100, 30, 'Back', () => this.scene.start('DogSetup', { next: this.next }), { kind: 'cream', size: 15 });
   }
 }

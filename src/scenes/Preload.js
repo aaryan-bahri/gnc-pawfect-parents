@@ -63,7 +63,7 @@ export class Preload extends GameScene {
 
     const L = this.load, sheet = (key, path, w, h) => L.spritesheet(key, path, { frameWidth: w, frameHeight: h });
     for (const k of ['living_room', 'counter_closeup', 'spot_bg', 'bath_bg', 'street', 'park', 'bw_bg', 'bw_tray_back', 'bw_tray_front', 'zt_bg', 'zw_bg']) L.image(k, `assets/bg/${k}.png`);
-    for (const k of ['title_bg', 'logo', 'album_bg', 'polaroid', 'spotlight', 'select_bg', 'timecard_bg', 'finale_bg']) L.image(k, `assets/screens/${k}.png`);
+    for (const k of ['title_bg', 'logo', 'album_bg', 'polaroid', 'spotlight', 'select_bg', 'timecard_bg', 'finale_bg', 'thanks_bg']) L.image(k, `assets/screens/${k}.png`);
     for (const c of COATS) {
       for (const p of PANELS) L.image(`panel_${p}_${c}`, `assets/screens/panel_${p}_${c}.png`);
       for (const t of ['thumb_home', 'thumb_clinic', 'thumb_park']) L.image(`${t}_${c}`, `assets/screens/${t}_${c}.png`);
